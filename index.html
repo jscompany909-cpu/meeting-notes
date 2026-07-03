@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>이노티움 회의록 정리 | Meeting Notes Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕',Segoe UI,sans-serif;background:#f0f4f8;min-height:100vh}
+
+header{background:linear-gradient(135deg,#1a365d 0%,#2c5282 60%,#2b6cb0 100%);color:#fff;padding:44px 24px 36px;text-align:center;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.header-inner{position:relative;max-width:800px;margin:0 auto}
+.header-label{font-size:.78em;letter-spacing:.2em;color:#90cdf4;text-transform:uppercase;margin-bottom:10px;font-weight:500}
+header h1{font-size:2.1em;font-weight:700;margin-bottom:8px;line-height:1.2}
+header h1 span{color:#90cdf4}
+header p{color:#bee3f8;font-size:.93em;opacity:.9;line-height:1.6;margin-top:6px}
+
+.net-bar{background:#2d3748;color:#e2e8f0;text-align:center;padding:10px 20px;font-size:.84em;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.net-bar .dot{width:8px;height:8px;border-radius:50%;background:#68d391;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.net-bar code{background:#4a5568;padding:2px 8px;border-radius:4px;font-size:.95em;color:#68d391}
+
+.wrap{max-width:860px;margin:0 auto;padding:32px 16px 60px}
+
+/* 주요 버튼 카드 */
+.hero-action{background:#fff;border-radius:16px;padding:28px 24px;margin-bottom:24px;box-shadow:0 4px 20px rgba(0,0,0,.09);display:flex;align-items:center;gap:20px;border-left:5px solid #4299e1}
+.hero-action .icon{font-size:2.6em;flex-shrink:0}
+.hero-action .text h2{font-size:1.15em;color:#1a365d;margin-bottom:5px}
+.hero-action .text p{font-size:.88em;color:#718096;line-height:1.5}
+.hero-action .btn-launch{margin-left:auto;flex-shrink:0;background:linear-gradient(135deg,#4299e1,#3182ce);color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.92em;white-space:nowrap;transition:.2s}
+.hero-action .btn-launch:hover{background:linear-gradient(135deg,#3182ce,#2b6cb0);transform:translateY(-2px);box-shadow:0 4px 12px rgba(66,153,225,.4)}
+
+/* 탭 */
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:0}
+.tab-btn{padding:10px 18px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:.9em;color:#718096;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s;font-weight:500}
+.tab-btn.on{color:#2b6cb0;border-bottom-color:#4299e1;font-weight:700}
+
+/* 카드 그리드 */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.card-head{padding:18px 20px 14px;display:flex;align-items:flex-start;gap:12px}
+.card-head .ci{font-size:1.8em;flex-shrink:0;margin-top:2px}
+.card-head h3{font-size:.97em;color:#2d3748;margin-bottom:3px}
+.card-head .meta{font-size:.75em;color:#a0aec0}
+.card-body{padding:0 20px 14px;font-size:.84em;color:#4a5568;line-height:1.6}
+.card-foot{padding:12px 20px;border-top:1px solid #f7fafc;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:7px;font-size:.8em;font-weight:600;text-decoration:none;transition:.15s;white-space:nowrap}
+.btn-blue{background:#ebf8ff;color:#2b6cb0;border:1px solid #bee3f8}
+.btn-blue:hover{background:#bee3f8}
+.btn-purple{background:#faf5ff;color:#6b46c1;border:1px solid #e9d8fd}
+.btn-purple:hover{background:#e9d8fd}
+.btn-green{background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
+.btn-green:hover{background:#c6f6d5}
+
+/* 가이드 */
+.guide{background:#fff;border-radius:14px;padding:22px;margin-top:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.guide h3{font-size:.97em;color:#2d3748;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #e2e8f0;display:flex;align-items:center;gap:6px}
+.steps{list-style:none}
+.steps li{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
+.step-n{min-width:22px;height:22px;background:#4299e1;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72em;font-weight:700;flex-shrink:0;margin-top:2px}
+.step-t{font-size:.86em;color:#4a5568;line-height:1.5}
+.step-t strong{color:#2d3748}
+.step-t code{background:#f7fafc;border:1px solid #e2e8f0;border-radius:3px;padding:1px 5px;font-size:.9em}
+
+.warn-box{background:#fffbeb;border:1px solid #f6e05e;border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.84em;color:#744210;line-height:1.6}
+
+footer{text-align:center;padding:24px;color:#a0aec0;font-size:.78em}
+footer a{color:#4299e1;text-decoration:none}
+
+@media(max-width:600px){.hero-action{flex-direction:column}.hero-action .btn-launch{margin-left:0;width:100%;text-align:center}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-label">Innotium · Meeting Notes</div>
+    <h1>📋 이노티움 <span>회의록 정리</span></h1>
+    <p>Zoom AI 자동 생성 · 음성파일 업로드 · 기간별 보고서 · 레드마인 연동</p>
+  </div>
+</header>
+
+<div class="net-bar">
+  <span><span class="dot"></span> 사내 네트워크 전용</span>
+  <span>회의록 서버: <code>192.168.11.38:5002</code></span>
+  <span>레드마인: <code>192.168.14.19:3000</code></span>
+</div>
+
+<div class="wrap">
+
+  <!-- 메인 CTA -->
+  <div class="hero-action">
+    <div class="icon">🎤</div>
+    <div class="text">
+      <h2>회의록 자동 생성 서버</h2>
+      <p>음성 녹음파일(m4a·mp3·wav 등) 또는 텍스트 업로드 → AI가 이노티움 표준 회의록으로 변환 → DOCX 다운로드 또는 레드마인 저장</p>
+    </div>
+    <a class="btn-launch" href="http://192.168.11.38:5002" target="_blank">🚀 서버 열기</a>
+  </div>
+
+  <!-- 레드마인 카드 -->
+  <div class="cards" style="margin-bottom:20px">
+
+    <div class="card">
+      <div class="card-head">
+        <span class="ci">🤖</span>
+        <div>
+          <h3>ZOOM AI 회의록</h3>
+          <div class="meta">Zoom My Notes + AI Companion 자동 생성</div>
+        </div>
+      </div>
+      <div class="card-body">
+        Zoom 미팅 종료 후 자동으로 수집되어 레드마인에 저장됩니다.<br>
+        평일 KST 9·11·13·15·17시 자동 동기화.
+      </div>
+      <div class="card-foot">
+        <a class="btn btn-blue" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=9" target="_blank">📂 목록 보기</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="ci">📤</span>
+        <div>
+          <h3>업로드 회의록</h3>
+          <div class="meta">음성·텍스트 수동 업로드 후 AI 처리</div>
+        </div>
+      </div>
+      <div class="card-body">
+        녹음 파일이나 메모를 직접 업로드하면 AI가 표준 양식으로 변환 후 자동 저장됩니다.
+      </div>
+      <div class="card-foot">
+        <a class="btn btn-purple" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=10" target="_blank">📂 목록 보기</a>
+        <a class="btn btn-blue" href="http://192.168.11.38:5002" target="_blank">⬆ 업로드</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="ci">📊</span>
+        <div>
+          <h3>기간별 종합 보고서</h3>
+          <div class="meta">월별 AI 분석 + 경영진 종합 보고서</div>
+        </div>
+      </div>
+      <div class="card-body">
+        회의록이 월별로 자동 집계되어 AI가 핵심 요약·결정사항·Action Items를 정리합니다.
+      </div>
+      <div class="card-foot">
+        <a class="btn btn-green" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=4" target="_blank">📋 보고서 보기</a>
+        <a class="btn btn-green" href="http://192.168.14.19:3000/issues/1111" target="_blank">🏆 종합보고서</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 사용 가이드 -->
+  <div class="guide">
+    <h3>📖 빠른 시작 가이드</h3>
+    <ol class="steps">
+      <li>
+        <span class="step-n">1</span>
+        <span class="step-t"><strong>사내 Wi-Fi</strong>에 연결된 상태에서 위 <strong>서버 열기</strong> 버튼을 클릭합니다.</span>
+      </li>
+      <li>
+        <span class="step-n">2</span>
+        <span class="step-t"><strong>음성파일 탭</strong>: 회의 녹음 파일(m4a·mp3·wav·mp4)을 드래그 or 클릭해서 선택. 최대 200MB.</span>
+      </li>
+      <li>
+        <span class="step-n">3</span>
+        <span class="step-t">회의 일시·장소·참석자·작성자 입력 <strong>(선택)</strong> — 비워도 AI가 자동 추론합니다.</span>
+      </li>
+      <li>
+        <span class="step-n">4</span>
+        <span class="step-t"><strong>회의록 생성하기</strong> 클릭 → AI가 분석해 이노티움 표준 회의록으로 변환합니다.</span>
+      </li>
+      <li>
+        <span class="step-n">5</span>
+        <span class="step-t">결과 확인 후 <strong>DOCX 다운로드</strong> 또는 <strong>레드마인에 저장</strong>을 선택합니다.</span>
+      </li>
+    </ol>
+
+    <div class="warn-box">
+      ⚠️ <strong>접속이 안 될 때</strong> — 사내 Wi-Fi(192.168.x.x)에 연결되어 있는지 확인하세요.
+      서버 PC(192.168.11.38)가 켜져 있어야 하며, 관리자에게 문의하세요.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  이노티움(주) 회의록 정리 허브 &nbsp;·&nbsp;
+  <a href="http://192.168.14.19:3000/projects/weekly_meeting_notes" target="_blank">Redmine 전체 보기</a> &nbsp;·&nbsp;
+  <a href="https://github.com/jscompany909-cpu/meeting-notes" target="_blank">GitHub</a>
+</footer>
+
+</body>
+</html>
