@@ -187,8 +187,9 @@ input:focus{border-color:#4299e1}
 <script>
 // ── 서버 설정 ──────────────────────────────────────────────────────────────
 const DEFAULT_SERVERS = [
-  "https://192.168.11.38:5443",
-  "http://192.168.11.38:5002",
+  "https://initiative-loves-measuring-pushing.trycloudflare.com",  // 외부 접속 (Cloudflare Tunnel)
+  "https://192.168.11.38:5443",  // 사내망 HTTPS
+  "http://192.168.11.38:5002",   // 사내망 HTTP
 ];
 let BASE = localStorage.getItem("meeting_server") || DEFAULT_SERVERS[0];
 let serverOk = false;
@@ -233,8 +234,9 @@ async function checkServer() {
   } catch (e) {}
 
   // 첫 번째 서버 실패 → fallback
-  if (BASE === DEFAULT_SERVERS[0]) {
-    BASE = DEFAULT_SERVERS[1];
+  // fallback: 나머지 서버들 순차 시도
+  for (const fallback of DEFAULT_SERVERS.slice(1)) {
+    BASE = fallback;
     document.getElementById("server-url-input").value = BASE;
     try {
       const ctrl = new AbortController();
@@ -250,9 +252,9 @@ async function checkServer() {
         return;
       }
     } catch (e) {}
-    BASE = DEFAULT_SERVERS[0]; // 원복
-    document.getElementById("server-url-input").value = BASE;
   }
+  BASE = DEFAULT_SERVERS[0]; // 원복
+  document.getElementById("server-url-input").value = BASE;
 
   serverOk = false;
   banner.className = "offline";
