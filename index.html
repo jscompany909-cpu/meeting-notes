@@ -3,198 +3,447 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>이노티움 회의록 정리 | Meeting Notes Hub</title>
+<title>이노티움 회의록 자동 생성</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Malgun Gothic','맑은 고딕',Segoe UI,sans-serif;background:#f0f4f8;min-height:100vh}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:#f0f4f8;min-height:100vh;padding:24px 16px}
+.wrap{max-width:860px;margin:0 auto}
+header{text-align:center;padding:28px 0 22px}
+header h1{font-size:1.85em;color:#1a365d;margin-bottom:6px}
+header p{color:#718096;font-size:.92em}
 
-header{background:linear-gradient(135deg,#1a365d 0%,#2c5282 60%,#2b6cb0 100%);color:#fff;padding:44px 24px 36px;text-align:center;position:relative;overflow:hidden}
-header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
-.header-inner{position:relative;max-width:800px;margin:0 auto}
-.header-label{font-size:.78em;letter-spacing:.2em;color:#90cdf4;text-transform:uppercase;margin-bottom:10px;font-weight:500}
-header h1{font-size:2.1em;font-weight:700;margin-bottom:8px;line-height:1.2}
-header h1 span{color:#90cdf4}
-header p{color:#bee3f8;font-size:.93em;opacity:.9;line-height:1.6;margin-top:6px}
+/* 서버 상태 배너 */
+#server-banner{border-radius:10px;padding:12px 18px;margin-bottom:18px;font-size:.88em;display:none;align-items:center;gap:10px}
+#server-banner.connecting{display:flex;background:#fffbeb;border:1px solid #f6e05e;color:#744210}
+#server-banner.connected{display:flex;background:#f0fff4;border:1px solid #9ae6b4;color:#276749}
+#server-banner.offline{display:flex;background:#fff5f5;border:1px solid #feb2b2;color:#c53030}
+.banner-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-yellow{background:#f6e05e;animation:blink 1s infinite}
+.dot-green{background:#48bb78}
+.dot-red{background:#fc8181}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#server-url-input{margin-left:auto;padding:4px 8px;border:1px solid #e2e8f0;border-radius:5px;font-size:.8em;font-family:monospace;width:230px}
 
-.net-bar{background:#2d3748;color:#e2e8f0;text-align:center;padding:10px 20px;font-size:.84em;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
-.net-bar .dot{width:8px;height:8px;border-radius:50%;background:#68d391;display:inline-block;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.net-bar code{background:#4a5568;padding:2px 8px;border-radius:4px;font-size:.95em;color:#68d391}
+/* 오프라인 안내 */
+#offline-guide{background:#fff;border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);display:none}
+#offline-guide h3{color:#c53030;margin-bottom:12px;font-size:1em}
+.setup-steps{list-style:none;counter-reset:step}
+.setup-steps li{counter-increment:step;display:flex;gap:10px;margin-bottom:8px;font-size:.87em;color:#4a5568}
+.setup-steps li::before{content:counter(step);min-width:22px;height:22px;background:#e53e3e;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75em;font-weight:700;flex-shrink:0;margin-top:2px}
+.setup-steps code{background:#f7fafc;border:1px solid #e2e8f0;border-radius:3px;padding:1px 6px;font-size:.9em}
+.open-https-btn{display:inline-block;margin-top:8px;padding:8px 16px;background:#e53e3e;color:#fff;border-radius:7px;text-decoration:none;font-size:.83em;font-weight:600;cursor:pointer;border:none}
+.open-https-btn:hover{background:#c53030}
 
-.wrap{max-width:860px;margin:0 auto;padding:32px 16px 60px}
-
-/* 주요 버튼 카드 */
-.hero-action{background:#fff;border-radius:16px;padding:28px 24px;margin-bottom:24px;box-shadow:0 4px 20px rgba(0,0,0,.09);display:flex;align-items:center;gap:20px;border-left:5px solid #4299e1}
-.hero-action .icon{font-size:2.6em;flex-shrink:0}
-.hero-action .text h2{font-size:1.15em;color:#1a365d;margin-bottom:5px}
-.hero-action .text p{font-size:.88em;color:#718096;line-height:1.5}
-.hero-action .btn-launch{margin-left:auto;flex-shrink:0;background:linear-gradient(135deg,#4299e1,#3182ce);color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.92em;white-space:nowrap;transition:.2s}
-.hero-action .btn-launch:hover{background:linear-gradient(135deg,#3182ce,#2b6cb0);transform:translateY(-2px);box-shadow:0 4px 12px rgba(66,153,225,.4)}
-
-/* 탭 */
-.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:0}
-.tab-btn{padding:10px 18px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:.9em;color:#718096;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s;font-weight:500}
-.tab-btn.on{color:#2b6cb0;border-bottom-color:#4299e1;font-weight:700}
-
-/* 카드 그리드 */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
-.card-head{padding:18px 20px 14px;display:flex;align-items:flex-start;gap:12px}
-.card-head .ci{font-size:1.8em;flex-shrink:0;margin-top:2px}
-.card-head h3{font-size:.97em;color:#2d3748;margin-bottom:3px}
-.card-head .meta{font-size:.75em;color:#a0aec0}
-.card-body{padding:0 20px 14px;font-size:.84em;color:#4a5568;line-height:1.6}
-.card-foot{padding:12px 20px;border-top:1px solid #f7fafc;display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:7px;font-size:.8em;font-weight:600;text-decoration:none;transition:.15s;white-space:nowrap}
-.btn-blue{background:#ebf8ff;color:#2b6cb0;border:1px solid #bee3f8}
-.btn-blue:hover{background:#bee3f8}
-.btn-purple{background:#faf5ff;color:#6b46c1;border:1px solid #e9d8fd}
-.btn-purple:hover{background:#e9d8fd}
-.btn-green{background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
-.btn-green:hover{background:#c6f6d5}
-
-/* 가이드 */
-.guide{background:#fff;border-radius:14px;padding:22px;margin-top:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.guide h3{font-size:.97em;color:#2d3748;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #e2e8f0;display:flex;align-items:center;gap:6px}
-.steps{list-style:none}
-.steps li{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
-.step-n{min-width:22px;height:22px;background:#4299e1;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72em;font-weight:700;flex-shrink:0;margin-top:2px}
-.step-t{font-size:.86em;color:#4a5568;line-height:1.5}
-.step-t strong{color:#2d3748}
-.step-t code{background:#f7fafc;border:1px solid #e2e8f0;border-radius:3px;padding:1px 5px;font-size:.9em}
-
-.warn-box{background:#fffbeb;border:1px solid #f6e05e;border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.84em;color:#744210;line-height:1.6}
-
-footer{text-align:center;padding:24px;color:#a0aec0;font-size:.78em}
-footer a{color:#4299e1;text-decoration:none}
-
-@media(max-width:600px){.hero-action{flex-direction:column}.hero-action .btn-launch{margin-left:0;width:100%;text-align:center}.cards{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:14px;padding:28px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.card h2{font-size:1.05em;color:#2d3748;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid #e2e8f0}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;padding:10px;border:2px solid #e2e8f0;background:#fff;border-radius:9px;cursor:pointer;font-family:inherit;font-size:.93em;color:#718096;transition:.2s}
+.tab.on{border-color:#4299e1;background:#ebf8ff;color:#2b6cb0;font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.drop{border:2px dashed #cbd5e0;border-radius:10px;padding:46px 20px;text-align:center;cursor:pointer;transition:.2s;background:#f7fafc}
+.drop:hover,.drop.over{border-color:#4299e1;background:#ebf8ff}
+.drop .ico{font-size:2.8em;margin-bottom:10px}
+.drop p{color:#718096;margin:5px 0}.drop .hint{font-size:.82em;color:#a0aec0;margin-top:8px}
+#fname,#doc-fname{margin-top:10px;font-size:.88em;color:#4299e1;font-weight:600}
+.notice{background:#fffbeb;border:1px solid #f6e05e;border-radius:8px;padding:10px 14px;font-size:.83em;color:#744210;margin-top:10px;line-height:1.5}
+textarea{width:100%;min-height:220px;border:2px solid #e2e8f0;border-radius:8px;padding:12px;font-family:inherit;font-size:.9em;resize:vertical;outline:none;transition:.2s}
+textarea:focus{border-color:#4299e1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:.83em;color:#4a5568;margin-bottom:4px;font-weight:500}
+input[type=text],input[type=datetime-local]{width:100%;padding:9px 12px;border:2px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:.9em;outline:none;transition:.2s}
+input:focus{border-color:#4299e1}
+.btn-go{width:100%;padding:14px;background:linear-gradient(135deg,#4299e1,#3182ce);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:1.05em;font-weight:600;cursor:pointer;transition:.2s;margin-top:8px}
+.btn-go:hover{background:linear-gradient(135deg,#3182ce,#2b6cb0);transform:translateY(-1px)}
+.btn-go:disabled{background:#a0aec0;cursor:not-allowed;transform:none}
+.prog{display:none}
+.bar-wrap{background:#e2e8f0;border-radius:10px;height:8px;margin:12px 0;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#4299e1,#63b3ed);width:0%;border-radius:10px;transition:width .5s;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stxt{color:#4a5568;font-size:.93em;text-align:center;margin-top:6px}
+.result{display:none}
+.preview{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;margin-bottom:18px;white-space:pre-wrap;font-size:.87em;line-height:1.8;max-height:520px;overflow-y:auto;font-family:'Consolas','Courier New',monospace}
+.btn-dl{width:100%;padding:13px;background:linear-gradient(135deg,#48bb78,#38a169);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:.98em;font-weight:600;cursor:pointer;transition:.2s}
+.btn-dl:hover{background:linear-gradient(135deg,#38a169,#2f855a);transform:translateY(-1px)}
+.btn-dl:disabled{background:#a0aec0;cursor:not-allowed;transform:none}
+.btn-reset{width:100%;padding:10px;background:#fff;color:#718096;border:2px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:.88em;cursor:pointer;margin-top:8px;transition:.2s}
+.btn-reset:hover{border-color:#a0aec0;color:#4a5568}
+.btn-rm{width:100%;padding:13px;background:linear-gradient(135deg,#9f7aea,#805ad5);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:.98em;font-weight:600;cursor:pointer;transition:.2s;margin-top:8px}
+.btn-rm:hover{background:linear-gradient(135deg,#805ad5,#6b46c1);transform:translateY(-1px)}
+.btn-rm:disabled{background:#a0aec0;cursor:not-allowed;transform:none}
+.rm-ok{background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:12px 16px;color:#276749;font-size:.88em;margin-top:10px;display:none}
+.rm-ok a{color:#276749;font-weight:700}
+.err{background:#fff5f5;border:1px solid #feb2b2;border-radius:8px;padding:12px 16px;color:#c53030;font-size:.88em;display:none;margin-top:10px;line-height:1.5}
+/* 문서 업로드 */
+#doc-status{display:none;margin-top:10px}
+#doc-result{display:none;margin-top:10px}
+.preview-small{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;white-space:pre-wrap;font-size:.8em;line-height:1.6;max-height:160px;overflow-y:auto}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:1}}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="header-inner">
-    <div class="header-label">Innotium · Meeting Notes</div>
-    <h1>📋 이노티움 <span>회의록 정리</span></h1>
-    <p>Zoom AI 자동 생성 · 음성파일 업로드 · 기간별 보고서 · 레드마인 연동</p>
-  </div>
-</header>
-
-<div class="net-bar">
-  <span><span class="dot"></span> 사내 네트워크 전용</span>
-  <span>회의록 서버: <code>192.168.11.38:5002</code></span>
-  <span>레드마인: <code>192.168.14.19:3000</code></span>
-</div>
-
 <div class="wrap">
+  <header>
+    <h1>📋 회의록 자동 생성</h1>
+    <p>이노티움(주) | 음성파일 · 문서 · 텍스트 → GPT-4o → 표준 회의록 DOCX</p>
+  </header>
 
-  <!-- 메인 CTA -->
-  <div class="hero-action">
-    <div class="icon">🎤</div>
-    <div class="text">
-      <h2>회의록 자동 생성 서버</h2>
-      <p>음성 녹음파일(m4a·mp3·wav 등) 또는 텍스트 업로드 → AI가 이노티움 표준 회의록으로 변환 → DOCX 다운로드 또는 레드마인 저장</p>
-    </div>
-    <a class="btn-launch" href="http://192.168.11.38:5002" target="_blank">🚀 서버 열기</a>
+  <!-- 서버 연결 상태 배너 -->
+  <div id="server-banner">
+    <span class="banner-dot" id="banner-dot"></span>
+    <span id="banner-msg">서버 연결 확인 중…</span>
+    <input type="text" id="server-url-input" placeholder="https://192.168.11.38:5443" title="서버 주소 변경">
   </div>
 
-  <!-- 레드마인 카드 -->
-  <div class="cards" style="margin-bottom:20px">
-
-    <div class="card">
-      <div class="card-head">
-        <span class="ci">🤖</span>
-        <div>
-          <h3>ZOOM AI 회의록</h3>
-          <div class="meta">Zoom My Notes + AI Companion 자동 생성</div>
-        </div>
-      </div>
-      <div class="card-body">
-        Zoom 미팅 종료 후 자동으로 수집되어 레드마인에 저장됩니다.<br>
-        평일 KST 9·11·13·15·17시 자동 동기화.
-      </div>
-      <div class="card-foot">
-        <a class="btn btn-blue" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=9" target="_blank">📂 목록 보기</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span class="ci">📤</span>
-        <div>
-          <h3>업로드 회의록</h3>
-          <div class="meta">음성·텍스트 수동 업로드 후 AI 처리</div>
-        </div>
-      </div>
-      <div class="card-body">
-        녹음 파일이나 메모를 직접 업로드하면 AI가 표준 양식으로 변환 후 자동 저장됩니다.
-      </div>
-      <div class="card-foot">
-        <a class="btn btn-purple" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=10" target="_blank">📂 목록 보기</a>
-        <a class="btn btn-blue" href="http://192.168.11.38:5002" target="_blank">⬆ 업로드</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span class="ci">📊</span>
-        <div>
-          <h3>기간별 종합 보고서</h3>
-          <div class="meta">월별 AI 분석 + 경영진 종합 보고서</div>
-        </div>
-      </div>
-      <div class="card-body">
-        회의록이 월별로 자동 집계되어 AI가 핵심 요약·결정사항·Action Items를 정리합니다.
-      </div>
-      <div class="card-foot">
-        <a class="btn btn-green" href="http://192.168.14.19:3000/projects/weekly_meeting_notes/issues?set_filter=1&tracker_id=4" target="_blank">📋 보고서 보기</a>
-        <a class="btn btn-green" href="http://192.168.14.19:3000/issues/1111" target="_blank">🏆 종합보고서</a>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- 사용 가이드 -->
-  <div class="guide">
-    <h3>📖 빠른 시작 가이드</h3>
-    <ol class="steps">
-      <li>
-        <span class="step-n">1</span>
-        <span class="step-t"><strong>사내 Wi-Fi</strong>에 연결된 상태에서 위 <strong>서버 열기</strong> 버튼을 클릭합니다.</span>
+  <!-- 오프라인 가이드 -->
+  <div id="offline-guide">
+    <h3>⚠️ 사내 서버에 연결할 수 없습니다</h3>
+    <ol class="setup-steps">
+      <li>사내 Wi-Fi (192.168.x.x 대역)에 연결하세요.</li>
+      <li>아래 버튼을 클릭해 서버 인증서를 수락하세요 (최초 1회만).<br>
+        <a class="open-https-btn" id="cert-btn" href="#" target="_blank">🔒 서버 인증서 수락하기</a>
       </li>
-      <li>
-        <span class="step-n">2</span>
-        <span class="step-t"><strong>음성파일 탭</strong>: 회의 녹음 파일(m4a·mp3·wav·mp4)을 드래그 or 클릭해서 선택. 최대 200MB.</span>
-      </li>
-      <li>
-        <span class="step-n">3</span>
-        <span class="step-t">회의 일시·장소·참석자·작성자 입력 <strong>(선택)</strong> — 비워도 AI가 자동 추론합니다.</span>
-      </li>
-      <li>
-        <span class="step-n">4</span>
-        <span class="step-t"><strong>회의록 생성하기</strong> 클릭 → AI가 분석해 이노티움 표준 회의록으로 변환합니다.</span>
-      </li>
-      <li>
-        <span class="step-n">5</span>
-        <span class="step-t">결과 확인 후 <strong>DOCX 다운로드</strong> 또는 <strong>레드마인에 저장</strong>을 선택합니다.</span>
-      </li>
+      <li>인증서 수락 후 이 페이지를 <button onclick="location.reload()" style="background:none;border:none;color:#4299e1;cursor:pointer;text-decoration:underline;font-family:inherit">새로고침</button>하세요.</li>
     </ol>
+  </div>
 
-    <div class="warn-box">
-      ⚠️ <strong>접속이 안 될 때</strong> — 사내 Wi-Fi(192.168.x.x)에 연결되어 있는지 확인하세요.
-      서버 PC(192.168.11.38)가 켜져 있어야 하며, 관리자에게 문의하세요.
+  <!-- 입력 카드 -->
+  <div class="card" id="icard">
+    <h2>1단계 · 회의 내용 입력</h2>
+    <div class="tabs">
+      <button class="tab on" onclick="sw('audio',this)">🎤 음성파일</button>
+      <button class="tab"    onclick="sw('doc',this)">📄 문서 파일</button>
+      <button class="tab"    onclick="sw('text',this)">📝 텍스트 입력</button>
+    </div>
+
+    <div class="pane on" id="pane-audio">
+      <div class="drop" id="drop" onclick="document.getElementById('fi').click()">
+        <div class="ico">🎙️</div>
+        <p><strong>클릭하거나 드래그하세요</strong></p>
+        <p class="hint">m4a · mp3 · wav · mp4 · webm · ogg · flac &nbsp;|&nbsp; 최대 200MB</p>
+        <div id="fname"></div>
+      </div>
+      <input type="file" id="fi" accept=".m4a,.mp3,.wav,.mp4,.webm,.ogg,.flac" style="display:none">
+      <div class="notice">ⓘ 음성 변환은 사내 서버의 로컬 AI(faster-whisper), 회의록 작성은 <strong>GPT-4o</strong>로 처리됩니다.</div>
+    </div>
+
+    <div class="pane" id="pane-doc">
+      <div class="drop" id="drop-doc" onclick="document.getElementById('fi-doc').click()">
+        <div class="ico">📄</div>
+        <p><strong>클릭하거나 드래그하세요</strong></p>
+        <p class="hint">txt · pdf · docx · doc · hwp · hwpx · xlsx · pptx · md · csv · rtf &nbsp;|&nbsp; 제한 없음</p>
+        <div id="doc-fname"></div>
+      </div>
+      <input type="file" id="fi-doc" accept=".txt,.pdf,.docx,.doc,.hwp,.hwpx,.xlsx,.pptx,.md,.csv,.rtf" style="display:none">
+      <div id="doc-status">
+        <div class="bar-wrap"><div class="bar" id="doc-bar" style="width:0%"></div></div>
+        <p class="stxt" id="doc-stxt">텍스트 추출 중…</p>
+      </div>
+      <div id="doc-result">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:.83em;color:#276749;font-weight:600" id="doc-info"></span>
+          <button onclick="clearDoc()" style="font-size:.78em;color:#718096;background:none;border:1px solid #e2e8f0;border-radius:5px;padding:3px 8px;cursor:pointer">✕ 초기화</button>
+        </div>
+        <div class="preview-small" id="doc-preview"></div>
+        <p style="font-size:.8em;color:#a0aec0;margin-top:6px">아래 회의 정보 입력 후 <strong>생성하기</strong>를 클릭하세요.</p>
+      </div>
+      <div class="notice" style="margin-top:10px">ⓘ txt · pdf · docx · hwp · xlsx 등 확장자 제한 없이 업로드 가능합니다.</div>
+    </div>
+
+    <div class="pane" id="pane-text">
+      <textarea id="ti" placeholder="회의 녹취 내용이나 메모를 붙여넣으세요&#10;&#10;예) 김대표: 이번 분기 매출 보고해주세요.&#10;영업팀장: 목표 대비 87% 달성했습니다."></textarea>
     </div>
   </div>
 
+  <div class="card">
+    <h2>2단계 · 회의 정보 <span style="color:#a0aec0;font-size:.82em">(선택 — 비워두면 AI가 자동 추론)</span></h2>
+    <div class="grid">
+      <div><label>회의 일시</label><input type="datetime-local" id="mdate"></div>
+      <div><label>회의 장소</label><input type="text" id="mplace" placeholder="예) 지혜의 방"></div>
+      <div class="full"><label>참석자</label><input type="text" id="matt" placeholder="예) 이노티움 : 김종필 대표, 배진섭 과장"></div>
+      <div class="full"><label>작성자</label><input type="text" id="mauth" placeholder="예) 배진섭"></div>
+    </div>
+  </div>
+
+  <button class="btn-go" id="bgo" onclick="go()">✨ 회의록 생성하기</button>
+  <div class="err" id="err"></div>
+
+  <div class="card prog" id="prog">
+    <h2 id="prog-title">처리 중…</h2>
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <p class="stxt" id="stxt">요청 전송 중…</p>
+  </div>
+
+  <div class="card result" id="res">
+    <h2>✅ 회의록 완성</h2>
+    <div class="preview" id="prev"></div>
+    <button class="btn-dl" id="bdl" onclick="dl()">📄 DOCX 파일 다운로드</button>
+    <button class="btn-rm" id="brm" onclick="saveRedmine()">📋 레드마인에 저장</button>
+    <div class="rm-ok" id="rm-ok"></div>
+    <button class="btn-reset" onclick="resetAll()">↩ 새 회의록 작성</button>
+  </div>
 </div>
 
-<footer>
-  이노티움(주) 회의록 정리 허브 &nbsp;·&nbsp;
-  <a href="http://192.168.14.19:3000/projects/weekly_meeting_notes" target="_blank">Redmine 전체 보기</a> &nbsp;·&nbsp;
-  <a href="https://github.com/jscompany909-cpu/meeting-notes" target="_blank">GitHub</a>
-</footer>
+<script>
+// ── 서버 설정 ──────────────────────────────────────────────────────────────
+const DEFAULT_SERVERS = [
+  "https://192.168.11.38:5443",
+  "http://192.168.11.38:5002",
+];
+let BASE = localStorage.getItem("meeting_server") || DEFAULT_SERVERS[0];
+let serverOk = false;
 
+document.getElementById("server-url-input").value = BASE;
+document.getElementById("server-url-input").addEventListener("change", e => {
+  BASE = e.target.value.trim().replace(/\/$/, "");
+  localStorage.setItem("meeting_server", BASE);
+  checkServer();
+});
+
+// ── 서버 연결 감지 ─────────────────────────────────────────────────────────
+async function checkServer() {
+  const banner  = document.getElementById("server-banner");
+  const dot     = document.getElementById("banner-dot");
+  const msg     = document.getElementById("banner-msg");
+  const guide   = document.getElementById("offline-guide");
+  const certBtn = document.getElementById("cert-btn");
+
+  banner.className = "connecting";
+  dot.className = "banner-dot dot-yellow";
+  msg.textContent = `서버 연결 확인 중… (${BASE})`;
+  banner.style.display = "flex";
+  guide.style.display = "none";
+
+  certBtn.href = BASE + "/health";
+
+  // 짧은 타임아웃으로 probe
+  try {
+    const ctrl = new AbortController();
+    const tid  = setTimeout(() => ctrl.abort(), 4000);
+    const r    = await fetch(BASE + "/health", { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      serverOk = true;
+      banner.className = "connected";
+      dot.className = "banner-dot dot-green";
+      msg.textContent = `✅ 서버 연결됨 (${BASE})`;
+      document.getElementById("bgo").disabled = false;
+      return;
+    }
+  } catch (e) {}
+
+  // 첫 번째 서버 실패 → fallback
+  if (BASE === DEFAULT_SERVERS[0]) {
+    BASE = DEFAULT_SERVERS[1];
+    document.getElementById("server-url-input").value = BASE;
+    try {
+      const ctrl = new AbortController();
+      const tid  = setTimeout(() => ctrl.abort(), 4000);
+      const r    = await fetch(BASE + "/health", { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (r.ok) {
+        serverOk = true;
+        banner.className = "connected";
+        dot.className = "banner-dot dot-green";
+        msg.textContent = `✅ 서버 연결됨 (${BASE})`;
+        document.getElementById("bgo").disabled = false;
+        return;
+      }
+    } catch (e) {}
+    BASE = DEFAULT_SERVERS[0]; // 원복
+    document.getElementById("server-url-input").value = BASE;
+  }
+
+  serverOk = false;
+  banner.className = "offline";
+  dot.className = "banner-dot dot-red";
+  msg.textContent = "❌ 서버에 연결할 수 없음 — 사내망 확인 필요";
+  guide.style.display = "block";
+  document.getElementById("bgo").disabled = true;
+}
+
+checkServer();
+
+// ── 탭 전환 ───────────────────────────────────────────────────────────────
+let tab = "audio", file = null, gdata = null, docText = null;
+function sw(t, btn) {
+  tab = t;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  document.querySelectorAll(".pane").forEach(p => p.classList.remove("on"));
+  document.getElementById("pane-" + t).classList.add("on");
+}
+
+// ── 음성파일 ───────────────────────────────────────────────────────────────
+const drop = document.getElementById("drop"), fi = document.getElementById("fi");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+fi.addEventListener("change", e => { if (e.target.files[0]) setFile(e.target.files[0]); });
+function setFile(f) { file = f; document.getElementById("fname").textContent = "📎 " + f.name + " (" + (f.size / 1048576).toFixed(1) + "MB)"; }
+
+// ── 문서파일 ───────────────────────────────────────────────────────────────
+const dropDoc = document.getElementById("drop-doc"), fiDoc = document.getElementById("fi-doc");
+dropDoc.addEventListener("dragover", e => { e.preventDefault(); dropDoc.classList.add("over"); });
+dropDoc.addEventListener("dragleave", () => dropDoc.classList.remove("over"));
+dropDoc.addEventListener("drop", e => { e.preventDefault(); dropDoc.classList.remove("over"); if (e.dataTransfer.files[0]) extractDoc(e.dataTransfer.files[0]); });
+fiDoc.addEventListener("change", e => { if (e.target.files[0]) extractDoc(e.target.files[0]); });
+
+async function extractDoc(f) {
+  hideErr(); docText = null;
+  document.getElementById("doc-fname").textContent = "📎 " + f.name;
+  document.getElementById("doc-status").style.display = "block";
+  document.getElementById("doc-result").style.display = "none";
+  document.getElementById("doc-bar").style.width = "40%";
+  document.getElementById("doc-stxt").textContent = "텍스트 추출 중…";
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    document.getElementById("doc-bar").style.width = "70%";
+    const r = await fetch(BASE + "/extract-text", { method: "POST", body: fd });
+    const d = await r.json();
+    document.getElementById("doc-bar").style.width = "100%";
+    document.getElementById("doc-status").style.display = "none";
+    if (!r.ok || d.error) { showErr(d.error || "추출 실패"); return; }
+    docText = d.text;
+    document.getElementById("doc-result").style.display = "block";
+    document.getElementById("doc-info").textContent = "추출 완료 — " + d.chars.toLocaleString() + "자 (" + f.name + ")";
+    document.getElementById("doc-preview").textContent = d.text.slice(0, 500) + (d.text.length > 500 ? "\n\n…" : "");
+  } catch (e) { showErr("추출 오류: " + e.message); document.getElementById("doc-status").style.display = "none"; }
+}
+function clearDoc() { docText = null; document.getElementById("doc-fname").textContent = ""; document.getElementById("doc-result").style.display = "none"; fiDoc.value = ""; }
+
+// ── 에러 표시 ─────────────────────────────────────────────────────────────
+function showErr(m) { const e = document.getElementById("err"); e.innerHTML = "⚠️ " + m; e.style.display = "block"; }
+function hideErr() { document.getElementById("err").style.display = "none"; }
+
+// ── 프로그레스 바 ─────────────────────────────────────────────────────────
+function setBar(pct, txt) {
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("stxt").textContent = txt;
+}
+
+// ── 회의록 생성 ───────────────────────────────────────────────────────────
+async function go() {
+  if (!serverOk) { showErr("서버에 연결할 수 없습니다. 위 안내를 따라 연결해주세요."); return; }
+  hideErr();
+  const textVal = document.getElementById("ti").value.trim();
+  if (tab === "audio" && !file)    { showErr("음성 파일을 선택해주세요."); return; }
+  if (tab === "doc"   && !docText) { showErr("문서 파일을 먼저 업로드해주세요."); return; }
+  if (tab === "text"  && !textVal) { showErr("텍스트를 입력해주세요."); return; }
+
+  document.getElementById("bgo").disabled = true;
+  document.getElementById("icard").style.display = "none";
+  document.getElementById("prog").style.display = "block";
+  setBar(5, "요청 전송 중…");
+
+  const meta = {
+    date:      document.getElementById("mdate").value,
+    place:     document.getElementById("mplace").value,
+    attendees: document.getElementById("matt").value,
+    author:    document.getElementById("mauth").value,
+  };
+
+  let req;
+  if (tab === "audio") {
+    const fd = new FormData();
+    fd.append("mode", "audio"); fd.append("audio", file);
+    Object.entries(meta).forEach(([k, v]) => fd.append(k, v));
+    document.getElementById("prog-title").textContent = "음성 변환 중… (시간이 걸릴 수 있어요)";
+    setTimeout(() => setBar(15, "모델 로딩 중…"), 800);
+    setTimeout(() => setBar(30, "음성 → 텍스트 변환 중…"), 3000);
+    setTimeout(() => setBar(60, "GPT-4o 회의록 작성 중…"), 30000);
+    req = fetch(BASE + "/generate", { method: "POST", body: fd });
+  } else {
+    const inputText = tab === "doc" ? docText : textVal;
+    document.getElementById("prog-title").textContent = "GPT-4o 회의록 작성 중…";
+    setTimeout(() => setBar(40, "AI 분석 중…"), 500);
+    req = fetch(BASE + "/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ mode: "text", text: inputText, ...meta }),
+    });
+  }
+
+  try {
+    const r = await req;
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || "서버 오류");
+    setBar(100, "완료!");
+    gdata = d;
+    setTimeout(() => showResult(d), 600);
+  } catch (e) {
+    document.getElementById("prog").style.display = "none";
+    document.getElementById("icard").style.display = "block";
+    document.getElementById("bgo").disabled = false;
+    showErr(e.message);
+  }
+}
+
+function showResult(d) {
+  document.getElementById("prog").style.display = "none";
+  document.getElementById("res").style.display = "block";
+  document.getElementById("prev").textContent = d.preview;
+}
+
+// ── DOCX 다운로드 ─────────────────────────────────────────────────────────
+async function dl() {
+  if (!gdata) return;
+  const btn = document.getElementById("bdl");
+  btn.textContent = "준비 중…"; btn.disabled = true;
+  try {
+    const r = await fetch(BASE + "/download", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gdata) });
+    if (r.ok) {
+      const blob = await r.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = gdata.filename || "회의록.docx";
+      a.click();
+    } else { const d = await r.json(); alert("다운로드 실패: " + (d.error || "알 수 없는 오류")); }
+  } finally { btn.textContent = "📄 DOCX 파일 다운로드"; btn.disabled = false; }
+}
+
+// ── 레드마인 저장 ─────────────────────────────────────────────────────────
+async function saveRedmine() {
+  if (!gdata) return;
+  const btn = document.getElementById("brm");
+  btn.textContent = "저장 중…"; btn.disabled = true;
+  try {
+    const r = await fetch(BASE + "/redmine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(gdata) });
+    const d = await r.json();
+    if (r.ok && d.url) {
+      const box = document.getElementById("rm-ok");
+      box.innerHTML = "✅ 레드마인 저장 완료! &nbsp;<a href='" + d.url + "' target='_blank'>🔗 바로 보기</a>";
+      box.style.display = "block";
+      btn.textContent = "✅ 저장됨";
+    } else { throw new Error(d.error || "저장 실패"); }
+  } catch (e) { btn.textContent = "📋 레드마인에 저장"; btn.disabled = false; alert("레드마인 저장 실패: " + e.message); }
+}
+
+// ── 초기화 ────────────────────────────────────────────────────────────────
+function resetAll() {
+  gdata = null; file = null; docText = null;
+  document.getElementById("fname").textContent = "";
+  document.getElementById("fi").value = "";
+  document.getElementById("ti").value = "";
+  document.getElementById("doc-fname").textContent = "";
+  document.getElementById("fi-doc").value = "";
+  document.getElementById("doc-result").style.display = "none";
+  document.getElementById("res").style.display = "none";
+  document.getElementById("icard").style.display = "block";
+  document.getElementById("prog-title").textContent = "처리 중…";
+  document.getElementById("bgo").disabled = !serverOk;
+  document.getElementById("brm").textContent = "📋 레드마인에 저장";
+  document.getElementById("brm").disabled = false;
+  document.getElementById("rm-ok").style.display = "none";
+  hideErr();
+  sw("audio", document.querySelectorAll(".tab")[0]);
+}
+
+// ── 현재 시각 기본값 ──────────────────────────────────────────────────────
+(function () {
+  const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+  document.getElementById("mdate").value = n.toISOString().slice(0, 16);
+})();
+</script>
 </body>
 </html>
