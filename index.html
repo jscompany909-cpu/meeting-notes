@@ -187,9 +187,9 @@ input:focus{border-color:#4299e1}
 <script>
 // ── 서버 설정 ──────────────────────────────────────────────────────────────
 const DEFAULT_SERVERS = [
-  "https://initiative-loves-measuring-pushing.trycloudflare.com",  // 외부 접속 (Cloudflare Tunnel)
-  "https://192.168.11.38:5443",  // 사내망 HTTPS
-  "http://192.168.11.38:5002",   // 사내망 HTTP
+  "https://meeting-minutes-cloud.onrender.com",  // 클라우드 (항상 사용 가능, PC 불필요)
+  "https://192.168.11.38:5443",                  // 사내망 HTTPS (로컬 PC 실행 시)
+  "http://192.168.11.38:5002",                   // 사내망 HTTP fallback
 ];
 let BASE = localStorage.getItem("meeting_server") || DEFAULT_SERVERS[0];
 let serverOk = false;
