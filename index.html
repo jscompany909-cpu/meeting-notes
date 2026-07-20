@@ -78,11 +78,11 @@ input:focus{border-color:#4299e1}
       <div class="drop" id="drop" onclick="document.getElementById('fi').click()">
         <div class="ico">🎙️</div>
         <p><strong>클릭하거나 드래그하세요</strong></p>
-        <p class="hint">m4a · mp3 · wav · mp4 · webm · ogg · flac &nbsp;|&nbsp; 최대 24MB</p>
+        <p class="hint">m4a · mp3 · wav · mp4 · webm · ogg · flac &nbsp;|&nbsp; 최대 200MB</p>
         <div id="fname"></div>
       </div>
       <input type="file" id="fi" accept=".m4a,.mp3,.wav,.mp4,.webm,.ogg,.flac" style="display:none">
-      <div class="notice">ⓘ 음성 변환: Groq Whisper (무료) | 회의록 작성: GPT-4o | 파일 최대 24MB</div>
+      <div class="notice">ⓘ 음성 변환: Groq Whisper (무료) | 회의록 작성: GPT-4o<br>ⓘ 최대 200MB | 큰 파일은 서버에서 자동 압축 후 처리합니다</div>
     </div>
 
     <div class="pane" id="pane-doc">
@@ -157,7 +157,7 @@ drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])});
 fi.addEventListener('change',e=>{if(e.target.files[0])setFile(e.target.files[0])});
 function setFile(f){
-  if(f.size > 24*1024*1024){showErr('파일이 24MB를 초과합니다. 분할 후 업로드해주세요.');return}
+  if(f.size > 200*1024*1024){showErr('파일이 200MB를 초과합니다.');return}
   file=f;
   document.getElementById('fname').textContent='📎 '+f.name+' ('+(f.size/1048576).toFixed(1)+'MB)';
 }
